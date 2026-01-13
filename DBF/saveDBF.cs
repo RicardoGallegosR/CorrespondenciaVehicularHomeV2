@@ -73,7 +73,7 @@ namespace CorrespondenciaVehicular.DBF {
             cs.ShowDialog();
             //*/
         }
-        public void fastUpdate (string path, string Donde, int Valor) {
+        public void fastUpdate_baja (string path, string Donde, int Valor) {
             string path2, archivo, queryActualizar, connectionString;
             path2 = Path.GetDirectoryName(path);
             archivo = Path.GetFileName(path);
@@ -91,7 +91,37 @@ namespace CorrespondenciaVehicular.DBF {
                 }
             }
         }
+        public Task fastUpdate(string path, string donde, int valor) {
+            return Task.Run(() => {
+                string dir = Path.GetDirectoryName(path) ?? "";
+                string archivo = Path.GetFileName(path);
 
+                string connectionString = $"Provider=Microsoft.Jet.OLEDB.4.0;Data Source={dir};Extended Properties=dBASE IV;";
+
+                try {
+                    using (var connection = new OleDbConnection(connectionString)) {
+                        connection.Open();
+
+                        // OJO: si 'donde' viene de usuario, hay riesgo de inyección. Ideal validarlo.
+                        string query = $"UPDATE [{archivo}] SET REF_00 = ? WHERE ID IN ({donde})";
+
+                        using (var cmd = new OleDbCommand(query, connection)) {
+                            cmd.Parameters.AddWithValue("@p1", valor);
+                            cmd.ExecuteNonQuery();
+                        }
+                    }
+                } catch (Exception ex) {
+                    // Si esto corre fuera del hilo UI, MessageBox puede dar lata.
+                    // Mejor invocar al UI:
+                    try {
+                        if (Application.OpenForms.Count > 0) {
+                            var form = Application.OpenForms[0];
+                            form.BeginInvoke(new Action(() => MessageBox.Show(ex.Message)));
+                        }
+                    } catch { /* si no hay UI, ignora */ }
+                }
+            });
+        }
         public void fastUpdate(string path, string Donde, int Valor, string columnaTM) {
             string path2, archivo, queryActualizar, connectionString;
             path2 = Path.GetDirectoryName(path);

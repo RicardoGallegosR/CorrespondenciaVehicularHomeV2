@@ -211,7 +211,7 @@ namespace CorrespondenciaVehicular.Analisis {
 
 
 
-        private void updateREF_00(DataTable dt, string pathFile) {
+        private async void updateREF_00(DataTable dt, string pathFile) {
             #region Actualizar los valores de REF_00
             MessageBox.Show("Se actualizaran los registros REF_00 en el archivo t_maestr.");
 
@@ -223,7 +223,7 @@ namespace CorrespondenciaVehicular.Analisis {
 
                 // Iterar sobre las filas para clasificar por REF_00
                 foreach (DataRow row in dt.Rows) {
-                    int refValue = Convert.ToInt32(row["REF_00"]);
+                    int refValue = Convert.ToInt32(row["DblCeroVeces"]);
                     string id = row["ID"].ToString();
 
                     if (refValue == 1) {
@@ -240,9 +240,9 @@ namespace CorrespondenciaVehicular.Analisis {
 
 
                 string filePath = Path.Combine(path, Path.GetFileName(pathFile));
-                sdbf.fastUpdate(filePath, idsDBF2, 2);
-                sdbf.fastUpdate(filePath, idsDBF3, 3);
-                sdbf.fastUpdate(filePath, idsDBF4, 4);
+                await sdbf.fastUpdate(filePath, idsDBF2, 2);
+                await sdbf.fastUpdate(filePath, idsDBF3, 3);
+                await sdbf.fastUpdate(filePath, idsDBF4, 4);
 
                 MessageBox.Show("Registros REF_00 en el archivo t_maestr actualizados.");
                 
